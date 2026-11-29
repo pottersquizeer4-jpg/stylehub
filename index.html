@@ -396,58 +396,14 @@
     /* ============================================
        AWAMU 6: PAGINATION (KURASA)
        ============================================ */
-    .pagination-container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 3rem;
-      margin-bottom: 2rem;
-    }
-    .page-btn {
-      background: white;
-      border: 1.5px solid var(--gray-200);
-      color: var(--gray-600);
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .page-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .page-btn.active {
-      background: var(--primary);
-      color: var(--secondary);
-      border-color: var(--primary);
-    }
-    .page-btn:disabled {
-      background: var(--gray-100);
-      color: var(--gray-400);
-      cursor: not-allowed;
-    }
-    .page-info {
-      margin: 0 1rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--gray-600);
-    }
-    body.dark .page-btn {
-      background: #171717;
-      border-color: #262626;
-      color: #a3a3a3;
-    }
-    body.dark .page-btn.active {
-      background: var(--primary);
-      color: var(--secondary);
-      border-color: var(--primary);
-    }
+    .pagination-container { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 3rem; margin-bottom: 2rem; }
+    .page-btn { background: white; border: 1.5px solid var(--gray-200); color: var(--gray-600); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .page-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .page-btn.active { background: var(--primary); color: var(--secondary); border-color: var(--primary); }
+    .page-btn:disabled { background: var(--gray-100); color: var(--gray-400); cursor: not-allowed; }
+    .page-info { margin: 0 1rem; font-size: 0.85rem; font-weight: 600; color: var(--gray-600); }
+    body.dark .page-btn { background: #171717; border-color: #262626; color: #a3a3a3; }
+    body.dark .page-btn.active { background: var(--primary); color: var(--secondary); border-color: var(--primary); }
 
     /* ============================================
        AWAMU 10: MOBILE RESPONSIVENESS
@@ -463,36 +419,22 @@
       .product-detail { grid-template-columns: 1fr; gap: 1.5rem; }
       .order-timeline::before { left: 15%; right: 15%; }
       .timeline-label { font-size: 0.6rem; }
-      
-      /* Mobile Filter Bar */
       .adv-filter-bar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
       .adv-filter-bar label { margin-left: 0 !important; margin-top: 0.5rem; }
       .adv-filter-bar input, .adv-filter-bar select { width: 100%; }
       .clear-btn { width: 100%; justify-content: center; }
-      
-      /* Mobile Modals */
       .modal { padding: 1.5rem; border-radius: 16px; }
       .modal-actions { flex-direction: column-reverse; }
       .modal-actions button { width: 100%; }
-      
-      /* Mobile Admin Tables */
       .admin-table th, .admin-table td { padding: 0.5rem; font-size: 0.75rem; }
       .admin-nav { gap: 0.25rem; }
       .admin-nav button { padding: 0.5rem 0.75rem; font-size: 0.8rem; }
-      
-      /* Mobile Cart Sidebar */
       .cart-sidebar { max-width: 100%; }
-      
-      /* Mobile User Menu */
       .user-menu { right: 1rem; left: 1rem; min-width: auto; }
-      
-      /* Mobile Stats */
       .stats { grid-template-columns: 1fr; }
       .stat { padding: 1rem; }
       .stat-num { font-size: 1.25rem; }
       .stat-icon { width: 42px; height: 42px; font-size: 1.1rem; }
-      
-      /* Mobile Products Detail */
       .product-detail-img { aspect-ratio: 4/3; }
     }
 
@@ -500,24 +442,16 @@
       .hero-content h1 { font-size: 1.8rem; }
       .hero-content p { font-size: 0.9rem; }
       .hero-btn { padding: 0.8rem 1.5rem; font-size: 0.9rem; }
-      
-      /* Header Buttons Mobile */
-      .user-btn span { display: none; } /* Ficha jina, onyesha icon tu */
+      .user-btn span { display: none; }
       .user-btn { padding: 0.6rem; width: 44px; height: 44px; justify-content: center; }
-      
-      /* Product Cards Mobile */
       .product-card { border-radius: 12px; }
       .product-info { padding: 0.8rem; }
       .product-name { font-size: 0.9rem; }
       .product-price { font-size: 1rem; }
       .add-btn { width: 36px; height: 36px; }
-      
-      /* Admin Table Mobile */
       .admin-table { font-size: 0.7rem; }
       .admin-header h3 { font-size: 1rem; }
       .btn-primary { padding: 0.5rem 0.8rem; font-size: 0.75rem; }
-      
-      /* Modals Full Screen on small phones */
       .modal-overlay { padding: 0.5rem; }
       .modal { padding: 1rem; max-height: 95vh; }
     }
@@ -525,43 +459,29 @@
     /* ============================================
        ANIMATIONS (UHUISHAJI)
        ============================================ */
-    
-    /* 1. Fade In Up (Kwa bidhaa) */
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(30px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* 2. Pop In (Kwa Modals) */
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.9); }
       100% { opacity: 1; transform: scale(1); }
     }
-
-    /* 3. Subtle Bounce (Kwa Vitufe) */
     @keyframes btnPulse {
       0% { transform: scale(1); }
       50% { transform: scale(0.95); }
       100% { transform: scale(1); }
     }
-
-    /* 4. Cart Bump */
     @keyframes cartBump {
       0% { transform: scale(1); }
       50% { transform: scale(1.2); }
       100% { transform: scale(1); }
     }
-
-    /* Smooth Scrolling */
     html { scroll-behavior: smooth; }
-
-    /* Tumia animations kwenye elements */
     .product-card {
       animation: fadeInUp 0.6s ease-out forwards;
-      opacity: 0; /* Zinaanza zisizoonekana */
+      opacity: 0;
     }
-
-    /* Bidhaa ziingie moja baada ya nyingine (Stagger) */
     .product-card:nth-child(1) { animation-delay: 0.1s; }
     .product-card:nth-child(2) { animation-delay: 0.2s; }
     .product-card:nth-child(3) { animation-delay: 0.3s; }
@@ -570,33 +490,26 @@
     .product-card:nth-child(6) { animation-delay: 0.6s; }
     .product-card:nth-child(7) { animation-delay: 0.7s; }
     .product-card:nth-child(8) { animation-delay: 0.8s; }
+    .modal.show { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .btn:active, .add-btn:active, .hero-btn:active, .checkout-btn:active, .filter-btn:active { animation: btnPulse 0.2s ease; }
+    .hero-slide { transition: opacity 1.5s ease-in-out, transform 10s ease-out; }
+    .hero-slide.active { transform: scale(1.1); }
+    .toast { animation: fadeInUp 0.4s ease-out forwards; }
+    .cart-btn.bump { animation: cartBump 0.3s ease-in-out; }
 
-    /* Modals ziingie kwa kupendeza */
-    .modal.show {
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    /* ✅ MPYA: BULK VARIANTS BOX */
+    .bulk-variants-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
     }
-
-    /* Vitufe vikibonyezwa */
-    .btn:active, .add-btn:active, .hero-btn:active, .checkout-btn:active, .filter-btn:active {
-      animation: btnPulse 0.2s ease;
-    }
-
-    /* Hero slider iwe na mwendo wa taratibu */
-    .hero-slide {
-      transition: opacity 1.5s ease-in-out, transform 10s ease-out;
-    }
-    .hero-slide.active {
-      transform: scale(1.1); /* Zoom in taratibu */
-    }
-
-    /* Toast notifications ziingie kutoka juu */
-    .toast {
-      animation: fadeInUp 0.4s ease-out forwards;
-    }
-
-    /* Kitufe cha kikapu (Cart) kikiongezeka kitu kipya */
-    .cart-btn.bump {
-      animation: cartBump 0.3s ease-in-out;
+    .bulk-variants-box p {
+      font-size: 0.8rem;
+      color: #1e40af;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
     }
   </style>
 </head>
@@ -656,7 +569,7 @@
     <h2 class="section-title"><i class="fas fa-fire"></i> All Products</h2>
     <div class="filters" id="filters"><button class="filter-btn active" data-cat="">All</button></div>
     
-    <!-- ✅ AWAMU 7: ADVANCED FILTER BAR (NA SIZE & COLOR) -->
+    <!-- ADVANCED FILTER BAR -->
     <div class="adv-filter-bar">
       <label>Price:</label>
       <input type="number" id="minPrice" placeholder="Min" style="width:90px;" oninput="renderProducts()">
@@ -694,7 +607,7 @@
     
     <div class="products-grid" id="productsGrid"><div class="loading"><i class="fas fa-spinner"></i> Loading products...</div></div>
     
-    <!-- ✅ AWAMU 6: PAGINATION CONTROLS -->
+    <!-- PAGINATION CONTROLS -->
     <div class="pagination-container" id="paginationContainer" style="display: none;">
       <button class="page-btn" id="prevPageBtn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i></button>
       <div class="page-info" id="pageInfo">Page 1 of 1</div>
@@ -705,7 +618,6 @@
   <!-- ADMIN PAGE -->
   <section class="page" id="page-admin" style="display:none;">
     <div class="container">
-      <!-- KITUFE CHA BACK TO STORE -->
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <h2 class="section-title" style="margin-bottom: 0;"><i class="fas fa-cog"></i> Admin Panel</h2>
         <button class="btn btn-outline" onclick="closeAdmin()" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem;">
@@ -729,7 +641,6 @@
           <button class="btn btn-primary" onclick="openAdminProduct()"><i class="fas fa-plus"></i> Add Product</button>
         </div>
 
-        <!-- ✅ AWAMU 5: LOW STOCK ALERT -->
         <div id="lowStockAlert" style="display:none; background:#fee2e2; border:1px solid #fca5a5; color:#991b1b; padding:1rem; border-radius:10px; margin-bottom:1rem; font-weight:600; display:flex; align-items:center; gap:0.75rem;">
           <i class="fas fa-exclamation-triangle" style="font-size:1.5rem;"></i>
           <div>
@@ -787,14 +698,11 @@
         </div>
       </div>
 
-      <!-- AWAMU 4: REPORTS TAB -->
       <div class="admin-tab" id="admin-reports">
         <div class="admin-header">
           <h3>Sales Reports</h3>
           <div style="display:flex; gap:0.75rem; align-items:center;">
             <input type="month" id="reportMonth" style="padding:0.5rem; border-radius:8px; border:1.5px solid #e5e5e3;" onchange="loadAdminReports()">
-            
-            <!-- ✅ AWAMU 8: EXPORT CSV BUTTON -->
             <button class="btn btn-outline" onclick="exportReportToCSV()" title="Pakua ripoti hii kama Excel/CSV">
               <i class="fas fa-file-csv"></i> Download CSV
             </button>
@@ -825,7 +733,6 @@
         </div>
       </div>
 
-      <!-- AWAMU 4: CUSTOMERS TAB -->
       <div class="admin-tab" id="admin-customers">
         <div class="admin-header"><h3>All Customers</h3></div>
         <div class="card" style="padding: 0; overflow-x: auto;">
@@ -839,7 +746,7 @@
     </div>
   </section>
 
-  <!-- ADMIN PRODUCT MODAL -->
+  <!-- ADMIN PRODUCT MODAL (NA BULK VARIANTS) -->
   <div class="modal-overlay" id="adminProductModal">
     <div class="modal">
       <h2 id="adminProductTitle">Add Product</h2>
@@ -873,6 +780,27 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="addVariantRow()" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;"><i class="fas fa-plus"></i> Add Variant</button>
         </label>
         <p style="font-size:0.75rem; color:#a3a3a3; margin-bottom:0.5rem;">Kama una size/color tofauti, ongeza hapa. Ukiacha wazi, bidhaa itakuwa na stock moja tu chini.</p>
+        
+        <!-- ✅ BULK VARIANTS GENERATOR -->
+        <div class="bulk-variants-box">
+          <p>🚀 Ongeza Size na Rangi kwa Mkupuo:</p>
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label style="font-size:0.75rem;">Sizes (tenganisha na koma)</label>
+            <input type="text" id="bulkSizes" placeholder="Mfano: S, M, L, XL, 14, 15" style="padding:0.5rem;">
+          </div>
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label style="font-size:0.75rem;">Colors (tenganisha na koma)</label>
+            <input type="text" id="bulkColors" placeholder="Mfano: Red, Blue, Black" style="padding:0.5rem;">
+          </div>
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label style="font-size:0.75rem;">Stock kwa kila mchanganyiko</label>
+            <input type="number" id="bulkStock" value="10" min="0" style="padding:0.5rem;">
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="generateBulkVariants()" style="width:100%; padding:0.5rem;">
+            <i class="fas fa-magic"></i> Generate Variants
+          </button>
+        </div>
+
         <div id="variantsContainer"></div>
       </div>
       <div class="form-group"><label>Total Stock (Kama huna variants)</label><input type="number" id="ap_stock" min="0" value="0"></div>
@@ -939,7 +867,6 @@
   <div class="modal-overlay" id="productModal">
     <div class="modal" style="max-width:900px;">
       <div id="productDetailContent"></div>
-      <!-- ✅ AWAMU 11: PRODUCT RECOMMENDATIONS -->
       <div id="recommendationsSection" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-200);"></div>
     </div>
   </div>
