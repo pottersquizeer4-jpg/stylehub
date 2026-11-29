@@ -144,10 +144,9 @@ async function loadData() {
     allProducts = prods || [];
     renderProducts();
     
-    // ✅ AWAMU 7: Jaza dropdown za Size na Color
     populateFilterDropdowns();
     
-    console.log('✅ Loaded', allProducts.length, 'products with variants');
+    console.log('✅ Loaded', allProducts.length, 'products');
   } catch (err) {
     console.error('Load error:', err);
     document.getElementById('productsGrid').innerHTML =
@@ -155,7 +154,6 @@ async function loadData() {
   }
 }
 
-// ✅ AWAMU 7: Jaza Dropdown za Size na Color
 function populateFilterDropdowns() {
   const sizes = new Set();
   const colors = new Set();
@@ -187,14 +185,14 @@ function renderCategories() {
       f.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeCategory = btn.dataset.cat;
-      currentPage = 1; // Reset to page 1 on filter
+      currentPage = 1;
       renderProducts();
     };
   });
 }
 
 // ============================================
-// RENDER PRODUCTS (NA PAGINATION & FILTERS)
+// RENDER PRODUCTS
 // ============================================
 function renderProducts() {
   const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
@@ -202,38 +200,29 @@ function renderProducts() {
   const maxP = parseFloat(document.getElementById('maxPrice').value) || Infinity;
   const sortBy = document.getElementById('sortBy').value;
   const minR = parseFloat(document.getElementById('minRating').value) || 0;
-  
-  // ✅ AWAMU 7: Soma Filters mpya
   const filterSize = document.getElementById('filterSize').value;
   const filterColor = document.getElementById('filterColor').value;
 
   const grid = document.getElementById('productsGrid');
 
-  // 1. Pata bidhaa zote kulingana na filter
   let list = allProducts.filter(p => {
     if (q && !p.name.toLowerCase().includes(q)) return false;
     if (activeCategory && String(p.category_id) !== activeCategory) return false;
     if (p.price < minP) return false;
     if (p.price > maxP) return false;
     if ((p.rating || 0) < minR) return false;
-    
-    // ✅ AWAMU 7: Logic ya Size & Color
     if (filterSize || filterColor) {
       const variants = p.product_variants || [];
       const hasMatchingVariant = variants.some(v => 
         (!filterSize || v.size === filterSize) && 
         (!filterColor || v.color === filterColor) &&
-        v.stock > 0 // Lazima iwe iko stock
+        v.stock > 0
       );
-      
-      // Kama haina variant inayolingana, usionyeshe
       if (!hasMatchingVariant) return false;
     }
-
     return true;
   });
 
-  // 2. Panga (Sort)
   if (sortBy === 'price-low') list.sort((a, b) => a.price - b.price);
   else if (sortBy === 'price-high') list.sort((a, b) => b.price - a.price);
   else if (sortBy === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
@@ -241,19 +230,14 @@ function renderProducts() {
 
   document.getElementById('resultCount').textContent = list.length + ' products';
 
-  // 3. ✅ AWAMU 6: Hesabu Kurasa (Pagination logic)
   const totalPages = Math.ceil(list.length / itemsPerPage);
-  
-  // Hakikisha currentPage haizidi totalPages
   if (currentPage > totalPages) currentPage = totalPages;
   if (currentPage < 1) currentPage = 1;
 
-  // Chukua bidhaa za ukurasa huu tu
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedList = list.slice(startIndex, endIndex);
 
-  // 4. Onyesha bidhaa
   if (list.length === 0) {
     grid.innerHTML = '<div class="loading"><i class="fas fa-search"></i> No products found</div>';
     document.getElementById('paginationContainer').style.display = 'none';
@@ -292,19 +276,15 @@ function renderProducts() {
     </div>
   `}).join('');
 
-  // 5. ✅ AWAMU 6: Update Vitufe vya Kurasa
   updatePaginationUI(totalPages, list.length);
 }
 
-// ✅ AWAMU 6: Function ya Kubadilisha Ukurasa
 function changePage(direction) {
   currentPage += direction;
   renderProducts();
-  // Scrolling kwenda juu kidogo ili mteja aanze kuona bidhaa mpya
   document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
 }
 
-// ✅ AWAMU 6: Function ya Ku-update UI ya Kurasa
 function updatePaginationUI(totalPages, totalItems) {
   const container = document.getElementById('paginationContainer');
   const prevBtn = document.getElementById('prevPageBtn');
@@ -317,11 +297,7 @@ function updatePaginationUI(totalPages, totalItems) {
   }
 
   container.style.display = 'flex';
-
-  // Weka maandishi (Mfano: Ukurasa 1 kati ya 3)
   pageInfo.textContent = `Ukurasa ${currentPage} kati ya ${totalPages}`;
-
-  // Zima/kufungua vitufe
   prevBtn.disabled = currentPage === 1;
   nextBtn.disabled = currentPage === totalPages;
 }
@@ -332,20 +308,18 @@ function clearFilters() {
   document.getElementById('maxPrice').value = '';
   document.getElementById('sortBy').value = 'newest';
   document.getElementById('minRating').value = '0';
-  
-  // ✅ AWAMU 7: Reset Size na Color
   document.getElementById('filterSize').value = '';
   document.getElementById('filterColor').value = '';
 
   document.getElementById('filters').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('filters').querySelector('[data-cat=""]').classList.add('active');
   activeCategory = '';
-  currentPage = 1; // Reset page
+  currentPage = 1;
   renderProducts();
 }
 
 // ============================================
-// AWAMU 1: SEARCH AUTOCOMPLETE
+// SEARCH AUTOCOMPLETE
 // ============================================
 function handleSearchInput() {
   const query = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -358,9 +332,7 @@ function handleSearchInput() {
     return;
   }
   
-  const matches = allProducts
-    .filter(p => p.name.toLowerCase().includes(query))
-    .slice(0, 8);
+  const matches = allProducts.filter(p => p.name.toLowerCase().includes(query)).slice(0, 8);
   
   if (matches.length === 0) {
     box.innerHTML = '<div class="suggestion-empty"><i class="fas fa-search"></i> Hakuna bidhaa iliyopatikana</div>';
@@ -382,7 +354,7 @@ function handleSearchInput() {
 function selectSuggestion(productId) {
   document.getElementById('searchSuggestions').classList.remove('show');
   document.getElementById('searchInput').value = '';
-  currentPage = 1; // Reset page
+  currentPage = 1;
   renderProducts();
   openProduct(productId);
 }
@@ -396,7 +368,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ============================================
-// AWAMU 1: WISHLIST
+// WISHLIST
 // ============================================
 async function loadWishlist() {
   if (!currentUser) { wishlist = []; updateWishlistCount(); return; }
@@ -434,8 +406,7 @@ async function toggleWishlist(productId) {
     renderProducts();
     const detailBtn = document.getElementById('detailWishlistBtn');
     if (detailBtn && currentProduct && currentProduct.id === productId) {
-      const nowWishlisted = wishlist.includes(productId);
-      detailBtn.classList.toggle('active', nowWishlisted);
+      detailBtn.classList.toggle('active', wishlist.includes(productId));
     }
   } catch (err) {
     toast(err.message, 'error');
@@ -492,7 +463,7 @@ async function openWishlist() {
 }
 
 // ============================================
-// AWAMU 1: DARK MODE
+// DARK MODE
 // ============================================
 function toggleDarkMode() {
   document.body.classList.toggle('dark');
@@ -500,14 +471,11 @@ function toggleDarkMode() {
   localStorage.setItem('darkMode', isDark ? '1' : '0');
   
   const icon = document.querySelector('#darkToggle i');
-  if (icon) {
-    icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
-  }
+  if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
 }
 
 function loadDarkMode() {
-  const isDark = localStorage.getItem('darkMode') === '1';
-  if (isDark) {
+  if (localStorage.getItem('darkMode') === '1') {
     document.body.classList.add('dark');
     const icon = document.querySelector('#darkToggle i');
     if (icon) icon.className = 'fas fa-sun';
@@ -551,7 +519,12 @@ function openProduct(id) {
   }).join('');
 
   const activeVariant = p.product_variants.find(v => v.size === selectedSize && v.color === selectedColor);
-  const currentStock = activeVariant ? activeVariant.stock : (p.product_variants.length === 0 ? p.stock : 0);
+  let currentStock;
+  if (p.product_variants && p.product_variants.length > 0) {
+    currentStock = activeVariant ? activeVariant.stock : 0;
+  } else {
+    currentStock = p.stock || 0;
+  }
   
   const stockClass = currentStock > 0 ? 'stock-in' : 'stock-out';
   const stockText = currentStock > 0 ? `✓ In Stock (${currentStock})` : '✗ Out of Stock';
@@ -614,8 +587,6 @@ function openProduct(id) {
   document.getElementById('productModal').classList.add('show');
   loadReviews(p.id);
   loadProductGallery(p.id, p.image_url);
-  
-  // ✅ AWAMU 11: Pakia Recommendations
   loadRecommendations(p);
 }
 
@@ -642,7 +613,12 @@ function updateVariantUI() {
     (v.color === selectedColor || !v.color)
   );
   
-  const currentStock = activeVariant ? activeVariant.stock : (p.product_variants.length === 0 ? p.stock : 0);
+  let currentStock;
+  if (p.product_variants && p.product_variants.length > 0) {
+    currentStock = activeVariant ? activeVariant.stock : 0;
+  } else {
+    currentStock = p.stock || 0;
+  }
 
   const stockBadge = document.getElementById('variantStockBadge');
   if (stockBadge) {
@@ -661,27 +637,19 @@ function updateVariantUI() {
     addBtn.innerHTML = `<i class="fas fa-shopping-cart"></i> ${currentStock === 0 ? 'Out of Stock' : 'Add to Cart'}`;
   }
 
-  if (selectedColor) {
+  if (selectedColor && p.product_variants && p.product_variants.length > 0) {
     document.querySelectorAll('#sizeOptions .option-btn').forEach(btn => {
       const size = btn.textContent.replace(' (Imeisha)', '').trim();
       const variant = p.product_variants.find(v => v.size === size && v.color === selectedColor);
-      if (variant && variant.stock === 0) {
-        btn.disabled = true;
-      } else {
-        btn.disabled = false;
-      }
+      btn.disabled = !variant || variant.stock === 0;
     });
   }
 
-  if (selectedSize) {
+  if (selectedSize && p.product_variants && p.product_variants.length > 0) {
     document.querySelectorAll('#colorOptions .option-btn').forEach(btn => {
       const color = btn.textContent.replace(' (Imeisha)', '').trim();
       const variant = p.product_variants.find(v => v.color === color && v.size === selectedSize);
-      if (variant && variant.stock === 0) {
-        btn.disabled = true;
-      } else {
-        btn.disabled = false;
-      }
+      btn.disabled = !variant || variant.stock === 0;
     });
   }
 }
@@ -694,7 +662,13 @@ function addFromDetail() {
     (v.size === selectedSize || !v.size) && 
     (v.color === selectedColor || !v.color)
   );
-  const currentStock = activeVariant ? activeVariant.stock : (p.product_variants.length === 0 ? p.stock : 0);
+  
+  let currentStock;
+  if (p.product_variants && p.product_variants.length > 0) {
+    currentStock = activeVariant ? activeVariant.stock : 0;
+  } else {
+    currentStock = p.stock || 0;
+  }
 
   if (currentStock === 0) {
     toast('Bidhaa hii imeisha kwenye stock', 'error');
@@ -732,19 +706,17 @@ function closeProduct() {
 }
 
 // ============================================
-// AWAMU 11: PRODUCT RECOMMENDATIONS
+// PRODUCT RECOMMENDATIONS
 // ============================================
 function loadRecommendations(currentProd) {
   const container = document.getElementById('recommendationsSection');
   if (!container) return;
   
-  // 1. Tafuta bidhaa zinazofanana (Category moja, isiyo ni hii ya sasa)
   let related = allProducts.filter(p => 
     p.id !== currentProd.id && 
     p.category_id === currentProd.category_id
   );
   
-  // 2. Kama hazitoshi (chini ya 4), ongeza nyingine yoyote
   if (related.length < 4) {
     const others = allProducts.filter(p => 
       p.id !== currentProd.id && 
@@ -753,7 +725,6 @@ function loadRecommendations(currentProd) {
     related = [...related, ...others];
   }
   
-  // 3. Panga kwa Rating (juu hadi chini) na chukua 4 tu
   related = related.sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 4);
   
   if (related.length === 0) {
@@ -761,7 +732,6 @@ function loadRecommendations(currentProd) {
     return;
   }
   
-  // 4. Onyesha Recommendations
   container.innerHTML = `
     <h4 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
       <i class="fas fa-thumbs-up" style="color: var(--primary);"></i> You May Also Like
@@ -791,7 +761,7 @@ function loadRecommendations(currentProd) {
 }
 
 // ============================================
-// AWAMU 2: PRODUCT GALLERY
+// PRODUCT GALLERY
 // ============================================
 async function loadProductGallery(productId, mainImageUrl) {
   const container = document.getElementById('productThumbnails');
@@ -1000,11 +970,10 @@ function renderCart() {
   const footer = document.getElementById('cartFooter');
   const count = document.getElementById('cartCount');
 
-  // ✅ ANIMATION: Cart Bump
   const cartBtn = document.querySelector('.cart-btn');
   if (cartBtn) {
     cartBtn.classList.remove('bump');
-    void cartBtn.offsetWidth; // Trigger reflow to restart animation
+    void cartBtn.offsetWidth;
     cartBtn.classList.add('bump');
   }
 
@@ -1050,7 +1019,7 @@ function toggleCart() {
 }
 
 // ============================================
-// AWAMU 2: SHIPPING ZONES (Checkout)
+// SHIPPING & COUPONS
 // ============================================
 async function loadShippingZones() {
   try {
@@ -1066,7 +1035,6 @@ async function loadShippingZones() {
       select.innerHTML = '<option value="">— Select region —</option>' +
         shippingZones.map(z => `<option value="${z.id}">${esc(z.name)} (${z.fee.toLocaleString()} TZS · ${esc(z.eta_days || '')})</option>`).join('');
     }
-    console.log('✅ Loaded', shippingZones.length, 'shipping zones');
   } catch (err) {
     console.error('Load shipping error:', err);
   }
@@ -1080,9 +1048,6 @@ function updateShippingZone() {
   updatePriceBreakdown();
 }
 
-// ============================================
-// AWAMU 2: COUPONS (Checkout)
-// ============================================
 async function applyCoupon() {
   const input = document.getElementById('couponInput');
   const btn = document.getElementById('couponApplyBtn');
@@ -1194,12 +1159,8 @@ function updatePriceBreakdown() {
   if (discount > 0) {
     discountRow.style.display = 'flex';
     let label = 'Discount';
-    if (appliedCoupon) {
-      if (appliedCoupon.type === 'percent') {
-        label = `Discount (${appliedCoupon.value}%)`;
-      } else {
-        label = 'Discount';
-      }
+    if (appliedCoupon && appliedCoupon.type === 'percent') {
+      label = `Discount (${appliedCoupon.value}%)`;
     }
     document.getElementById('pbDiscountLabel').textContent = label;
     document.getElementById('pbDiscount').textContent = '-' + fmtPrice(discount);
@@ -1211,11 +1172,7 @@ function updatePriceBreakdown() {
   if (shippingRow) {
     shippingRow.style.display = 'flex';
     if (selectedShipping) {
-      if (shipping === 0) {
-        document.getElementById('pbShipping').textContent = 'FREE 🎉';
-      } else {
-        document.getElementById('pbShipping').textContent = fmtPrice(shipping);
-      }
+      document.getElementById('pbShipping').textContent = shipping === 0 ? 'FREE 🎉' : fmtPrice(shipping);
     } else {
       document.getElementById('pbShipping').textContent = '—';
     }
@@ -1243,8 +1200,7 @@ function openCheckout() {
     document.getElementById('couponSuccess').style.display = 'none';
     document.getElementById('couponInput').value = '';
   }
-  const shipSelect = document.getElementById('c_shipping');
-  if (shipSelect) shipSelect.value = '';
+  document.getElementById('c_shipping').value = '';
   setTimeout(updatePriceBreakdown, 100);
   
   document.getElementById('checkoutModal').classList.add('show');
@@ -1354,7 +1310,7 @@ async function placeOrder() {
 }
 
 // ============================================
-// CREATE ACCOUNT FROM ORDER MODAL
+// CREATE ACCOUNT FROM ORDER
 // ============================================
 function createAccountFromOrder() {
   document.getElementById('accountSuggestionModal').classList.remove('show');
@@ -1374,7 +1330,7 @@ function createAccountFromOrder() {
 }
 
 // ============================================
-// USER AUTHENTICATION
+// AUTHENTICATION
 // ============================================
 async function initAuth() {
   const { data: { session } } = await db.auth.getSession();
@@ -1382,12 +1338,10 @@ async function initAuth() {
   updateUserUI();
 
   db.auth.onAuthStateChange((event, session) => {
-    console.log('🔐 Auth event:', event);
     currentUser = session ? session.user : null;
     updateUserUI();
     
     if (event === 'PASSWORD_RECOVERY') {
-      console.log('🔑 PASSWORD_RECOVERY detected');
       setTimeout(() => {
         openSetPasswordModal();
       }, 500);
@@ -1512,7 +1466,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ============================================
-// AWAMU 1: PASSWORD RESET
+// PASSWORD RESET
 // ============================================
 function handleForgotPassword() {
   const emailInput = document.getElementById('a_email').value.trim();
@@ -1546,9 +1500,6 @@ async function sendPasswordReset() {
   }
 }
 
-// ============================================
-// AWAMU 1: SET NEW PASSWORD (Recovery Flow)
-// ============================================
 function openSetPasswordModal() {
   const modal = document.getElementById('setPasswordModal');
   if (!modal) return;
@@ -1685,7 +1636,7 @@ async function updatePassword() {
 }
 
 // ============================================
-// AWAMU 1: ORDER TRACKING TIMELINE
+// ORDER TRACKING
 // ============================================
 function getOrderTimeline(status) {
   const steps = [
@@ -1768,7 +1719,7 @@ function closeMyOrders() {
 }
 
 // ============================================
-// AWAMU 9: RECEIPT / PRINT
+// RECEIPT / PRINT
 // ============================================
 async function openReceipt(orderId) {
   if (!currentUser) return;
@@ -1778,7 +1729,6 @@ async function openReceipt(orderId) {
   content.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Loading receipt...</div>';
 
   try {
-    // 1. Pata Oda
     const { data: order, error } = await db
       .from('orders')
       .select('*')
@@ -1786,13 +1736,11 @@ async function openReceipt(orderId) {
       .single();
     if (error) throw error;
 
-    // 2. Pata Items za Oda
     const { data: items } = await db
       .from('order_items')
       .select('*')
       .eq('order_id', orderId);
 
-    // 3. Tengeneza Risiti
     const itemsHTML = (items || []).map(item => `
       <tr>
         <td style="padding:0.5rem 0; border-bottom:1px solid #e5e5e3;">${esc(item.product_name)}<br><span style="font-size:0.75rem; color:#888;">${item.size ? 'Size: ' + esc(item.size) : ''} ${item.color ? ' | Color: ' + esc(item.color) : ''}</span></td>
@@ -1810,7 +1758,6 @@ async function openReceipt(orderId) {
 
     content.innerHTML = `
       <div style="font-family: 'Inter', sans-serif; color: #171717; padding: 1rem;" id="receiptPrintArea">
-        <!-- Header -->
         <div style="text-align:center; border-bottom: 2px dashed #ccc; padding-bottom: 1rem; margin-bottom: 1rem;">
           <div style="font-size: 1.5rem; font-weight: 800; color: #c9a227;">
             <i class="fas fa-shopping-bag"></i> StyleHub
@@ -1819,7 +1766,6 @@ async function openReceipt(orderId) {
           <div style="font-size: 0.85rem; color: #666;">Simu: +255 700 000 000</div>
         </div>
 
-        <!-- Order Info -->
         <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom: 1rem;">
           <div>
             <strong>Order #${order.id}</strong><br>
@@ -1832,13 +1778,11 @@ async function openReceipt(orderId) {
           </div>
         </div>
 
-        <!-- Address -->
         <div style="font-size: 0.85rem; margin-bottom: 1rem; padding: 0.5rem; background:#f7f7f5; border-radius: 6px;">
           <strong>Anwani:</strong> ${esc(order.shipping_address)}<br>
           <strong>Shipping:</strong> ${esc(order.shipping_zone || '—')}
         </div>
 
-        <!-- Items -->
         <table style="width:100%; font-size:0.85rem; border-collapse: collapse; margin-bottom: 1rem;">
           <thead>
             <tr style="border-bottom: 2px solid #c9a227;">
@@ -1852,7 +1796,6 @@ async function openReceipt(orderId) {
           </tbody>
         </table>
 
-        <!-- Totals -->
         <table style="width:100%; font-size:0.9rem; margin-top:1rem;">
           <tr>
             <td style="text-align:right; padding:0.25rem 0;">Subtotal:</td>
@@ -1869,7 +1812,6 @@ async function openReceipt(orderId) {
           </tr>
         </table>
 
-        <!-- Footer -->
         <div style="text-align:center; font-size:0.75rem; color:#888; margin-top: 2rem; border-top: 2px dashed #ccc; padding-top: 1rem;">
           Asante kwa kununua StyleHub!<br>
           Bidhaa zote zinaweza kurudishwa ndani ya siku 7.<br>
@@ -1887,7 +1829,6 @@ function printReceipt() {
   const printContents = document.getElementById('receiptPrintArea').innerHTML;
   const originalContents = document.body.innerHTML;
 
-  // CSS maalum kwa ajili ya kuchapisha
   const printStyles = `
     <style>
       @media print {
@@ -1902,7 +1843,7 @@ function printReceipt() {
   document.body.innerHTML = printStyles + '<div id="receiptPrintArea">' + printContents + '</div>';
   window.print();
   document.body.innerHTML = originalContents;
-  window.location.reload(); // Reload ili kurudisha JS na CSS
+  window.location.reload();
 }
 
 // ============================================
@@ -1916,18 +1857,15 @@ async function checkAdminRole() {
   }
   
   try {
-    const { data, error } = await db
+    const { data } = await db
       .from('user_profiles')
       .select('role')
       .eq('id', currentUser.id)
       .single();
     
-    console.log('🔍 Admin check for', currentUser.email, ':', data);
     isAdmin = data && data.role === 'admin';
-    console.log('🔍 isAdmin:', isAdmin);
     
   } catch (err) {
-    console.error('Admin check error:', err);
     isAdmin = false;
   }
   
@@ -1952,9 +1890,6 @@ function updateAdminUI() {
   }
 }
 
-// ============================================
-// ADMIN: OPEN / CLOSE
-// ============================================
 function openAdmin() {
   if (!requireAdmin()) return;
   
@@ -1998,7 +1933,7 @@ async function loadAdminData() {
 }
 
 // ============================================
-// ADMIN: PRODUCTS (NA LOW STOCK ALERT)
+// ADMIN: PRODUCTS
 // ============================================
 async function loadAdminProducts() {
   if (!requireAdmin()) return;
@@ -2023,17 +1958,12 @@ async function loadAdminProducts() {
         totalStock = p.product_variants.reduce((sum, v) => sum + v.stock, 0);
       }
 
-      // ✅ AWAMU 5: Hesabu bidhaa zenye stock chini ya 5
-      if (totalStock > 0 && totalStock < 5) {
-        lowStockCount++;
-      }
+      if (totalStock > 0 && totalStock < 5) lowStockCount++;
 
-      // ✅ AWAMU 5: Badilisha rangi kuwa nyekundu kama stock < 5
       const stockStyle = (totalStock > 0 && totalStock < 5) 
         ? 'color: #ef4444; font-weight: 800; background: #fee2e2; padding: 0.2rem 0.5rem; border-radius: 6px; display: inline-block;' 
         : '';
         
-      // ✅ Ikiwa imeisha kabisa
       const isOut = totalStock === 0;
 
       return `
@@ -2042,9 +1972,7 @@ async function loadAdminProducts() {
         <td><strong>${esc(p.name)}</strong></td>
         <td>${fmtPrice(p.price)}</td>
         <td>
-          <span style="${stockStyle}">
-            ${totalStock} ${isOut ? '❌' : ''}
-          </span>
+          <span style="${stockStyle}">${totalStock} ${isOut ? '❌' : ''}</span>
         </td>
         <td>${(p.rating || 0).toFixed(1)} ⭐</td>
         <td>
@@ -2054,7 +1982,6 @@ async function loadAdminProducts() {
       </tr>
     `}).join('');
 
-    // ✅ AWAMU 5: Onyesha Alert juu ya table kama kuna bidhaa zinazoisha
     const alertBox = document.getElementById('lowStockAlert');
     if (alertBox) {
       if (lowStockCount > 0) {
@@ -2071,9 +1998,6 @@ async function loadAdminProducts() {
   }
 }
 
-// ============================================
-// ADMIN: ORDERS
-// ============================================
 async function loadAdminOrders() {
   if (!requireAdmin()) return;
   
@@ -2110,9 +2034,6 @@ async function loadAdminOrders() {
   }
 }
 
-// ============================================
-// ADMIN: ANALYTICS (NA LOW STOCK)
-// ============================================
 async function loadAnalytics() {
   if (!requireAdmin()) return;
   
@@ -2135,16 +2056,13 @@ async function loadAnalytics() {
     const totalUsers = users ? users.length : 0;
     const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
-    // ✅ AWAMU 5: Hesabu bidhaa zenye stock chini ya 5
     let lowStockCount = 0;
     (products || []).forEach(p => {
       let totalStock = p.stock;
       if (p.product_variants && p.product_variants.length > 0) {
         totalStock = p.product_variants.reduce((sum, v) => sum + v.stock, 0);
       }
-      if (totalStock > 0 && totalStock < 5) {
-        lowStockCount++;
-      }
+      if (totalStock > 0 && totalStock < 5) lowStockCount++;
     });
 
     const productSales = {};
@@ -2154,76 +2072,31 @@ async function loadAnalytics() {
       productSales[item.product_name].revenue += item.quantity * item.price;
     });
 
-    const topProducts = Object.entries(productSales)
-      .sort((a, b) => b[1].revenue - a[1].revenue)
-      .slice(0, 5);
-
+    const topProducts = Object.entries(productSales).sort((a, b) => b[1].revenue - a[1].revenue).slice(0, 5);
     const recentOrders = (orders || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
 
     content.innerHTML = `
       <div class="analytics-grid">
-        <div class="analytics-card">
-          <div class="label">Total Revenue</div>
-          <div class="value">${fmtPrice(totalRevenue)}</div>
-          <div class="sub">Kutoka oda ${totalOrders}</div>
-        </div>
-        <div class="analytics-card">
-          <div class="label">Total Orders</div>
-          <div class="value">${totalOrders}</div>
-          <div class="sub">${pendingOrders} pending · ${paidOrders} paid</div>
-        </div>
-        <div class="analytics-card">
-          <div class="label">Average Order</div>
-          <div class="value">${fmtPrice(avgOrder)}</div>
-          <div class="sub">Kwa oda</div>
-        </div>
-        <div class="analytics-card">
-          <div class="label">Products</div>
-          <div class="value">${totalProducts}</div>
-          <div class="sub">Kwenye duka</div>
-        </div>
-        <div class="analytics-card">
-          <div class="label">Customers</div>
-          <div class="value">${totalUsers}</div>
-          <div class="sub">Waliojisajili</div>
-        </div>
-        <div class="analytics-card" style="border-left: 4px solid #ef4444;">
-          <div class="label" style="color:#ef4444;">Low Stock ⚠️</div>
-          <div class="value" id="analyticsLowStock" style="color:#ef4444;">${lowStockCount}</div>
-          <div class="sub">Bidhaa zinazokaribia kuisha</div>
-        </div>
+        <div class="analytics-card"><div class="label">Total Revenue</div><div class="value">${fmtPrice(totalRevenue)}</div><div class="sub">Kutoka oda ${totalOrders}</div></div>
+        <div class="analytics-card"><div class="label">Total Orders</div><div class="value">${totalOrders}</div><div class="sub">${pendingOrders} pending · ${paidOrders} paid</div></div>
+        <div class="analytics-card"><div class="label">Average Order</div><div class="value">${fmtPrice(avgOrder)}</div><div class="sub">Kwa oda</div></div>
+        <div class="analytics-card"><div class="label">Products</div><div class="value">${totalProducts}</div><div class="sub">Kwenye duka</div></div>
+        <div class="analytics-card"><div class="label">Customers</div><div class="value">${totalUsers}</div><div class="sub">Waliojisajili</div></div>
+        <div class="analytics-card" style="border-left: 4px solid #ef4444;"><div class="label" style="color:#ef4444;">Low Stock ⚠️</div><div class="value" style="color:#ef4444;">${lowStockCount}</div><div class="sub">Bidhaa zinazokaribia kuisha</div></div>
       </div>
 
       <div class="analytics-section">
         <h4>🏆 Top Selling Products</h4>
-        ${topProducts.length === 0
-          ? '<p style="color:#a3a3a3; font-size:0.9rem;">No sales yet</p>'
-          : topProducts.map(([name, data]) => `
-              <div class="top-product">
-                <div>
-                  <div class="top-product-name">${esc(name)}</div>
-                  <div style="font-size:0.75rem; color:#a3a3a3;">${data.qty} units sold</div>
-                </div>
-                <div class="top-product-sales">${fmtPrice(data.revenue)}</div>
-              </div>
-            `).join('')
-        }
+        ${topProducts.length === 0 ? '<p style="color:#a3a3a3; font-size:0.9rem;">No sales yet</p>' : topProducts.map(([name, data]) => `
+          <div class="top-product"><div><div class="top-product-name">${esc(name)}</div><div style="font-size:0.75rem; color:#a3a3a3;">${data.qty} units sold</div></div><div class="top-product-sales">${fmtPrice(data.revenue)}</div></div>
+        `).join('')}
       </div>
 
       <div class="analytics-section">
         <h4>📦 Recent Orders</h4>
-        ${recentOrders.length === 0
-          ? '<p style="color:#a3a3a3; font-size:0.9rem;">No orders yet</p>'
-          : recentOrders.map(o => `
-              <div class="top-product">
-                <div>
-                  <div class="top-product-name">#${o.id} - ${esc(o.customer_name)}</div>
-                  <div style="font-size:0.75rem; color:#a3a3a3;">${new Date(o.created_at).toLocaleString('en-GB')}</div>
-                </div>
-                <div class="top-product-sales">${fmtPrice(o.total_amount)}</div>
-              </div>
-            `).join('')
-        }
+        ${recentOrders.length === 0 ? '<p style="color:#a3a3a3; font-size:0.9rem;">No orders yet</p>' : recentOrders.map(o => `
+          <div class="top-product"><div><div class="top-product-name">#${o.id} - ${esc(o.customer_name)}</div><div style="font-size:0.75rem; color:#a3a3a3;">${new Date(o.created_at).toLocaleString('en-GB')}</div></div><div class="top-product-sales">${fmtPrice(o.total_amount)}</div></div>
+        `).join('')}
       </div>
     `;
   } catch (err) {
@@ -2234,7 +2107,6 @@ async function loadAnalytics() {
 
 async function viewOrderItems(orderId) {
   if (!requireAdmin()) return;
-  
   const { data } = await db.from('order_items').select('*').eq('order_id', orderId);
   if (!data || data.length === 0) { toast('No items found', 'info'); return; }
   const list = data.map(i => `• ${i.product_name} ${i.size ? `(${i.size}${i.color ? '/'+i.color : ''})` : ''} × ${i.quantity} = ${fmtPrice(i.price * i.quantity)}`).join('\n');
@@ -2242,7 +2114,7 @@ async function viewOrderItems(orderId) {
 }
 
 // ============================================
-// ADMIN: PRODUCT MODAL & VARIANTS UI
+// ADMIN: PRODUCT MODAL & VARIANTS
 // ============================================
 function addVariantRow(data = { size: '', color: '', stock: 0, id: null, isNew: true }) {
   const container = document.getElementById('variantsContainer');
@@ -2266,9 +2138,42 @@ function addVariantRow(data = { size: '', color: '', stock: 0, id: null, isNew: 
 
 function removeVariantRow(btn, index) {
   btn.parentElement.remove();
-  if (editingVariants[index]) {
-    editingVariants[index].deleted = true;
+  if (editingVariants[index]) editingVariants[index].deleted = true;
+}
+
+// ✅ BULK VARIANTS GENERATOR
+function generateBulkVariants() {
+  const sizesInput = document.getElementById('bulkSizes').value.trim();
+  const colorsInput = document.getElementById('bulkColors').value.trim();
+  const stockInput = parseInt(document.getElementById('bulkStock').value) || 0;
+
+  if (!sizesInput && !colorsInput) {
+    toast('Weka angalau size moja au rangi moja', 'error');
+    return;
   }
+
+  const sizes = sizesInput ? sizesInput.split(',').map(s => s.trim()).filter(Boolean) : [''];
+  const colors = colorsInput ? colorsInput.split(',').map(c => c.trim()).filter(Boolean) : [''];
+
+  editingVariants = [];
+  document.getElementById('variantsContainer').innerHTML = '';
+
+  sizes.forEach(size => {
+    colors.forEach(color => {
+      addVariantRow({
+        size: size,
+        color: color,
+        stock: stockInput,
+        id: null,
+        isNew: true
+      });
+    });
+  });
+
+  toast(`✅ Zimezalishwa ${sizes.length * colors.length} variants!`, 'success');
+
+  document.getElementById('bulkSizes').value = '';
+  document.getElementById('bulkColors').value = '';
 }
 
 function openAdminProduct() {
@@ -2436,7 +2341,6 @@ async function saveAdminProduct() {
 
 async function deleteAdminProduct(id) {
   if (!requireAdmin()) return;
-  
   if (!confirm('Delete this product?')) return;
   const { error } = await db.from('products').delete().eq('id', id);
   if (error) return toast(error.message, 'error');
@@ -2446,7 +2350,7 @@ async function deleteAdminProduct(id) {
 }
 
 // ============================================
-// AWAMU 2: PRODUCT IMAGES ADMIN
+// PRODUCT IMAGES ADMIN
 // ============================================
 async function loadEditingProductImages(productId) {
   editingProductImages = [];
@@ -2509,11 +2413,7 @@ function handleImageFiles(files) {
     }
     
     const objectUrl = URL.createObjectURL(file);
-    editingProductImages.push({
-      image_url: objectUrl,
-      file: file,
-      isNew: true
-    });
+    editingProductImages.push({ image_url: objectUrl, file: file, isNew: true });
   }
   
   renderEditingProductImages();
@@ -2572,23 +2472,18 @@ async function deleteOldImages(productId) {
 }
 
 // ============================================
-// ADMIN: UPDATE ORDER STATUS
+// UPDATE ORDER STATUS
 // ============================================
 async function updateOrderStatus(orderId, status) {
   if (!requireAdmin()) return;
-  
   const { error } = await db.from('orders').update({ status }).eq('id', orderId);
   if (error) return toast(error.message, 'error');
   toast('Order updated', 'success');
 }
 
 // ============================================
-// AWAMU 3: ADMIN MANAGEMENT (Coupons & Shipping)
-// ============================================
-
-// --------------------------------------------------
 // COUPONS
-// --------------------------------------------------
+// ============================================
 async function loadAdminCoupons() {
   if (!requireAdmin()) return;
   
@@ -2620,7 +2515,6 @@ async function loadAdminCoupons() {
       </tr>
     `).join('');
   } catch (err) {
-    console.error('Load coupons error:', err);
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:#ef4444;">Error: ' + esc(err.message) + '</td></tr>';
   }
 }
@@ -2704,17 +2598,15 @@ async function saveAdminCoupon() {
 async function deleteAdminCoupon(id) {
   if (!requireAdmin()) return;
   if (!confirm('Delete this coupon?')) return;
-  
   const { error } = await db.from('coupons').delete().eq('id', id);
   if (error) return toast(error.message, 'error');
   toast('Coupon deleted', 'success');
   loadAdminCoupons();
 }
 
-
-// --------------------------------------------------
+// ============================================
 // SHIPPING ZONES
-// --------------------------------------------------
+// ============================================
 async function loadAdminShipping() {
   if (!requireAdmin()) return;
   
@@ -2745,7 +2637,6 @@ async function loadAdminShipping() {
       </tr>
     `).join('');
   } catch (err) {
-    console.error('Load shipping error:', err);
     tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#ef4444;">Error: ' + esc(err.message) + '</td></tr>';
   }
 }
@@ -2818,7 +2709,6 @@ async function saveAdminShipping() {
 async function deleteAdminShipping(id) {
   if (!requireAdmin()) return;
   if (!confirm('Delete this shipping zone?')) return;
-  
   const { error } = await db.from('shipping_zones').delete().eq('id', id);
   if (error) return toast(error.message, 'error');
   toast('Shipping zone deleted', 'success');
@@ -2826,12 +2716,8 @@ async function deleteAdminShipping(id) {
 }
 
 // ============================================
-// AWAMU 4: ADMIN REPORTS & CUSTOMERS
+// REPORTS
 // ============================================
-
-// --------------------------------------------------
-// REPORTS (Monthly)
-// --------------------------------------------------
 async function loadAdminReports() {
   if (!requireAdmin()) return;
   
@@ -2868,7 +2754,6 @@ async function loadAdminReports() {
     document.getElementById('rpOrders').textContent = paidOrders.length;
     document.getElementById('rpAvg').textContent = fmtPrice(avg);
     
-    // Top Selling Products
     if (paidOrders.length > 0) {
       const orderIds = paidOrders.map(o => o.id);
       const { data: items } = await db.from('order_items').select('*').in('order_id', orderIds);
@@ -2886,18 +2771,12 @@ async function loadAdminReports() {
       tbody.innerHTML = top.length === 0 
         ? '<tr><td colspan="4" style="text-align:center;padding:2rem;color:#a3a3a3;">No sales</td></tr>'
         : top.map(([name, d], i) => `
-            <tr>
-              <td>${i + 1}</td>
-              <td>${esc(name)}</td>
-              <td>${d.qty}</td>
-              <td>${fmtPrice(d.revenue)}</td>
-            </tr>
+            <tr><td>${i + 1}</td><td>${esc(name)}</td><td>${d.qty}</td><td>${fmtPrice(d.revenue)}</td></tr>
           `).join('');
     } else {
       document.getElementById('tTopSellingProducts').innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;color:#a3a3a3;">No sales</td></tr>';
     }
     
-    // Top Customers
     const custMap = {};
     paidOrders.forEach(o => {
       if (!custMap[o.customer_email]) custMap[o.customer_email] = { name: o.customer_name, orders: 0, total: 0 };
@@ -2911,13 +2790,7 @@ async function loadAdminReports() {
     custTbody.innerHTML = topCust.length === 0
       ? '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#a3a3a3;">No customers</td></tr>'
       : topCust.map(([email, d], i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${esc(d.name)}</td>
-            <td>${esc(email)}</td>
-            <td>${d.orders}</td>
-            <td>${fmtPrice(d.total)}</td>
-          </tr>
+          <tr><td>${i + 1}</td><td>${esc(d.name)}</td><td>${esc(email)}</td><td>${d.orders}</td><td>${fmtPrice(d.total)}</td></tr>
         `).join('');
         
   } catch (err) {
@@ -2926,9 +2799,9 @@ async function loadAdminReports() {
   }
 }
 
-// --------------------------------------------------
+// ============================================
 // CUSTOMERS
-// --------------------------------------------------
+// ============================================
 async function loadAdminCustomers() {
   if (!requireAdmin()) return;
   
@@ -2941,7 +2814,6 @@ async function loadAdminCustomers() {
       
     if (error) throw error;
     
-    // Chukua orders za kila mteja
     const { data: orders } = await db.from('orders').select('user_id, customer_email, total_amount, status');
     
     const orderStats = {};
@@ -2965,12 +2837,7 @@ async function loadAdminCustomers() {
       return `
         <tr>
           <td>${i + 1}</td>
-          <td>
-            <div style="display:flex; align-items:center; gap:0.5rem;">
-              <div class="avatar">${initials(u.full_name || u.email || '?')}</div>
-              <strong>${esc(u.full_name || 'Guest')}</strong>
-            </div>
-          </td>
+          <td><div style="display:flex; align-items:center; gap:0.5rem;"><div class="avatar">${initials(u.full_name || u.email || '?')}</div><strong>${esc(u.full_name || 'Guest')}</strong></div></td>
           <td>${esc(u.email || '—')}</td>
           <td><span class="status-badge ${u.role === 'admin' ? 'status-active' : 'status-inactive'}">${u.role || 'customer'}</span></td>
           <td>${stats.count}</td>
@@ -2986,7 +2853,7 @@ async function loadAdminCustomers() {
 }
 
 // ============================================
-// AWAMU 8: EXPORT CSV
+// EXPORT CSV
 // ============================================
 function exportReportToCSV() {
   if (!requireAdmin()) return;
@@ -3002,12 +2869,7 @@ function exportReportToCSV() {
   document.querySelectorAll('#tTopSellingProducts tr').forEach(tr => {
     const cells = tr.querySelectorAll('td');
     if (cells.length >= 4 && cells[0].textContent !== '#') {
-      topProducts.push([
-        cells[0].textContent,
-        cells[1].textContent,
-        cells[2].textContent,
-        cells[3].textContent
-      ]);
+      topProducts.push([cells[0].textContent, cells[1].textContent, cells[2].textContent, cells[3].textContent]);
     }
   });
   
@@ -3015,13 +2877,7 @@ function exportReportToCSV() {
   document.querySelectorAll('#tTopCustomers tr').forEach(tr => {
     const cells = tr.querySelectorAll('td');
     if (cells.length >= 5 && cells[0].textContent !== '#') {
-      topCustomers.push([
-        cells[0].textContent,
-        cells[1].textContent,
-        cells[2].textContent,
-        cells[3].textContent,
-        cells[4].textContent
-      ]);
+      topCustomers.push([cells[0].textContent, cells[1].textContent, cells[2].textContent, cells[3].textContent, cells[4].textContent]);
     }
   });
   
