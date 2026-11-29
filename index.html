@@ -511,6 +511,15 @@
       font-weight: 600;
       margin-bottom: 0.5rem;
     }
+
+    /* ✅ OFFLINE GAME */
+    #offlineGameContainer {
+      background: #0f0f0f;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
   </style>
 </head>
 <body>
@@ -1036,6 +1045,25 @@
         <button class="btn btn-outline" onclick="closeM('adminShippingModal')">Cancel</button>
         <button class="btn btn-primary" onclick="saveAdminShipping()"><i class="fas fa-save"></i> Save</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ✅ AWAMU 13: OFFLINE MINI-GAME -->
+  <div id="offlineGameContainer" style="display:none; position:fixed; inset:0; background:#0f0f0f; z-index:9999; flex-direction:column; align-items:center; justify-content:center; padding:1rem;">
+    <div style="text-align:center; margin-bottom:1rem;">
+      <div style="font-size:3rem; margin-bottom:0.5rem;">📡</div>
+      <h2 style="color:#f5f5f5; font-size:1.5rem; margin-bottom:0.5rem;">Hakuna Mtandao</h2>
+      <p style="color:#a3a3a3; font-size:0.9rem; margin-bottom:1.5rem;">Unasubiri mtandao ureje? Cheza mchezo huu mdogo wakati unangoja.</p>
+    </div>
+    
+    <canvas id="offlineGameCanvas" width="600" height="200" style="background:#1a1a1a; border:2px solid #c9a227; border-radius:12px; max-width:100%;"></canvas>
+    
+    <div style="margin-top:1.5rem; text-align:center;">
+      <p style="color:#a3a3a3; font-size:0.85rem; margin-bottom:0.75rem;">Bonyeza <strong style="color:#c9a227;">SPACE</strong> kuruka</p>
+      <div id="offlineGameScore" style="color:#c9a227; font-size:1.2rem; font-weight:800;">Score: 0</div>
+      <button onclick="restartOfflineGame()" style="margin-top:1rem; background:#c9a227; color:#0f0f0f; border:none; padding:0.6rem 1.5rem; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">
+        <i class="fas fa-redo"></i> Anza Upya
+      </button>
     </div>
   </div>
 
