@@ -2909,6 +2909,194 @@ function exportReportToCSV() {
 }
 
 // ============================================
+// ✅ AWAMU 13: OFFLINE MINI-GAME (Dino Runner)
+// ============================================
+let offlineGame = {
+  canvas: null,
+  ctx: null,
+  dino: { x: 50, y: 150, width: 40, height: 40, velocityY: 0, jumping: false },
+  obstacles: [],
+  score: 0,
+  gameSpeed: 4,
+  isRunning: false,
+  animationId: null,
+  spawnTimer: 0,
+  gravity: 0.6,
+  jumpPower: -11
+};
+
+function startOfflineGame() {
+  const container = document.getElementById('offlineGameContainer');
+  if (!container || offlineGame.isRunning) return;
+
+  container.style.display = 'flex';
+  
+  offlineGame.canvas = document.getElementById('offlineGameCanvas');
+  if (!offlineGame.canvas) return;
+  
+  offlineGame.ctx = offlineGame.canvas.getContext('2d');
+  offlineGame.dino = { x: 50, y: 150, width: 40, height: 40, velocityY: 0, jumping: false };
+  offlineGame.obstacles = [];
+  offlineGame.score = 0;
+  offlineGame.gameSpeed = 4;
+  offlineGame.spawnTimer = 0;
+  offlineGame.isRunning = true;
+
+  updateOfflineScore();
+
+  if (offlineGame.animationId) cancelAnimationFrame(offlineGame.animationId);
+  offlineGameLoop();
+}
+
+function offlineGameLoop() {
+  if (!offlineGame.isRunning) return;
+
+  const ctx = offlineGame.ctx;
+  const canvas = offlineGame.canvas;
+  const dino = offlineGame.dino;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = '#333';
+  ctx.fillRect(0, 190, canvas.width, 10);
+
+  dino.velocityY += offlineGame.gravity;
+  dino.y += dino.velocityY;
+
+  if (dino.y >= 150) {
+    dino.y = 150;
+    dino.velocityY = 0;
+    dino.jumping = false;
+  }
+
+  ctx.fillStyle = '#c9a227';
+  ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
+  
+  ctx.fillStyle = '#0f0f0f';
+  ctx.fillRect(dino.x + 25, dino.y + 8, 6, 6);
+
+  offlineGame.spawnTimer++;
+  if (offlineGame.spawnTimer > 90) {
+    offlineGame.spawnTimer = 0;
+    const obstacleHeight = 30 + Math.random() * 20;
+    offlineGame.obstacles.push({
+      x: canvas.width,
+      y: 190 - obstacleHeight,
+      width: 20,
+      height: obstacleHeight
+    });
+  }
+
+  offlineGame.obstacles.forEach((obs, index) => {
+    obs.x -= offlineGame.gameSpeed;
+
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+
+    if (
+      dino.x < obs.x + obs.width &&
+      dino.x + dino.width > obs.x &&
+      dino.y < obs.y + obs.height &&
+      dino.y + dino.height > obs.y
+    ) {
+      gameOverOffline();
+      return;
+    }
+
+    if (obs.x + obs.width < 0) {
+      offlineGame.obstacles.splice(index, 1);
+      offlineGame.score += 10;
+      updateOfflineScore();
+    }
+  });
+
+  if (offlineGame.score > 0 && offlineGame.score % 100 === 0) {
+    offlineGame.gameSpeed = 4 + Math.floor(offlineGame.score / 100) * 0.5;
+  }
+
+  offlineGame.animationId = requestAnimationFrame(offlineGameLoop);
+}
+
+function updateOfflineScore() {
+  const el = document.getElementById('offlineGameScore');
+  if (el) el.textContent = 'Score: ' + offlineGame.score;
+}
+
+function offlineGameJump() {
+  if (!offlineGame.isRunning) return;
+  if (!offlineGame.dino.jumping) {
+    offlineGame.dino.velocityY = offlineGame.jumpPower;
+    offlineGame.dino.jumping = true;
+  }
+}
+
+function gameOverOffline() {
+  offlineGame.isRunning = false;
+  if (offlineGame.animationId) cancelAnimationFrame(offlineGame.animationId);
+  
+  const ctx = offlineGame.ctx;
+  const canvas = offlineGame.canvas;
+  
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  ctx.fillStyle = '#ef4444';
+  ctx.font = 'bold 32px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GAME OVER', canvas.width / 2, 90);
+  
+  ctx.fillStyle = '#c9a227';
+  ctx.font = 'bold 20px Inter, sans-serif';
+  ctx.fillText('Score: ' + offlineGame.score, canvas.width / 2, 130);
+}
+
+function restartOfflineGame() {
+  if (offlineGame.isRunning) return;
+  offlineGame.isRunning = false;
+  startOfflineGame();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && offlineGame.isRunning) {
+    e.preventDefault();
+    offlineGameJump();
+  }
+});
+
+document.addEventListener('touchstart', (e) => {
+  if (offlineGame.isRunning) {
+    const container = document.getElementById('offlineGameContainer');
+    if (container && container.style.display !== 'none') {
+      e.preventDefault();
+      offlineGameJump();
+    }
+  }
+}, { passive: false });
+
+window.addEventListener('online', () => {
+  const container = document.getElementById('offlineGameContainer');
+  if (container) {
+    offlineGame.isRunning = false;
+    if (offlineGame.animationId) cancelAnimationFrame(offlineGame.animationId);
+    container.style.display = 'none';
+    toast('✅ Mtandao umerejea!', 'success');
+    loadData();
+  }
+});
+
+window.addEventListener('offline', () => {
+  startOfflineGame();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!navigator.onLine) {
+    setTimeout(() => {
+      startOfflineGame();
+    }, 500);
+  }
+});
+
+// ============================================
 // INIT
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
